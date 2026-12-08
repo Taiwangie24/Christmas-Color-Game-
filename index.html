@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Stationery Battle</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  color: white;
+  background: #102e25;
+}
+
+header {
+  padding: 15px 8px;
+  background: #a51f32;
+}
+
+h1 {
+  margin: 5px;
+  font-size: clamp(22px, 4vw, 38px);
+}
+
+.subtitle {
+  margin: 5px;
+  font-size: 16px;
+}
+
+.controls {
+  padding: 12px;
+  background: #173e31;
+}
+
+.main-button {
+  background: #f6c445;
+  color: #263b29;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 22px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+
+#instruction {
+  font-size: clamp(20px, 4vw, 30px);
+  font-weight: bold;
+  color: #ffdf72;
+  margin: 12px;
+  min-height: 35px;
+}
+
+#feedback {
+  font-size: 19px;
+  font-weight: bold;
+  min-height: 28px;
+  padding: 5px;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+}
+
+.team {
+  border-radius: 15px;
+  padding: 12px 6px;
+  min-width: 0;
+}
+
+.red-team {
+  background: #a52b36;
+  border: 3px solid #ff7777;
+}
+
+.blue-team {
+  background: #244e9a;
+  border: 3px solid #72aaff;
+}
+
+.team h2 {
+  margin: 5px;
+  font-size: clamp(17px, 3vw, 25px);
+}
+
+.score {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 5px;
+}
+
+.tree {
+  background: #176b3b;
+  border-radius: 15px;
+  padding: 12px 5px;
+  min-height: 320px;
+  position: relative;
+}
+
+.tree::before {
+  content: "⭐";
+  display: block;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.ornaments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.ornament {
+  border: 3px solid white;
+  border-radius: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 100px;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 7px #0005;
+  transition: transform 0.15s;
+}
+
+.ornament:hover {
+  transform: scale(1.08);
+}
+
+.ornament:active {
+  transform: scale(0.93);
+}
+
+.ornament .picture {
+  font-size: clamp(25px, 5vw, 43px);
+  line-height: 1.2;
+}
+
+.ornament .shine {
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 3px black;
+}
+
+.tree-trunk {
+  width: 35px;
+  height: 25px;
+  background: #8b542d;
+  margin: 0 auto;
+}
+
+.hidden {
+  display: none;
+}
+
+#final {
+  padding: 20px;
+  font-size: 25px;
+  color: #ffdf72;
+}
+
+footer {
+  padding: 15px;
+  color: #e4f5e9;
+  font-size: 13px;
+}
+
+@media(max-width: 500px) {
+  .teams { gap: 5px; padding: 5px; }
+  .team { padding: 7px 3px; }
+  .tree { min-height: 260px; padding: 8px 3px; }
+  .ornaments { gap: 5px; }
+  .ornament { border-width: 2px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎄 CHRISTMAS STATIONERY BATTLE 🎄</h1>
+  <p class="subtitle">Listen carefully! Find the correct Christmas ornament!</p>
+</header>
+
+<div class="controls">
+  <button class="main-button" onclick="startGame()">🎮 START GAME</button>
+  <button class="main-button" onclick="repeatWord()">🔊 LISTEN AGAIN</button>
+  <button class="main-button" onclick="startGame()">🔄 RESTART</button>
+
+  <div id="instruction">Press START GAME to begin!</div>
+  <div id="feedback">Are you ready, teams? 🎅</div>
+  <div>Round: <span id="round">0</span> / 10</div>
+</div>
+
+<main class="teams">
+
+  <section class="team red-team">
+    <h2>🔴 TEAM RED</h2>
+    <div class="score">⭐ <span id="redScore">0</span></div>
+    <p>Find the correct ornament!</p>
+    <div class="tree">
+      <div class="ornaments" id="redBoard"></div>
+    </div>
+    <div class="tree-trunk"></div>
+  </section>
+
+  <section class="team blue-team">
+    <h2>🔵 TEAM BLUE</h2>
+    <div class="score">⭐ <span id="blueScore">0</span></div>
+    <p>Find the correct ornament!</p>
+    <div class="tree">
+      <div class="ornaments" id="blueBoard"></div>
+    </div>
+    <div class="tree-trunk"></div>
+  </section>
+
+</main>
+
+<div id="final"></div>
+
+<footer>
+  🎅 Merry Christmas! Let's learn English together! 🎄
+</footer>
+
+<script>
+
+// STATIONERY VOCABULARY
+const stationery = [
+  {name:"pen", emoji:"🖊️"},
+  {name:"pencil", emoji:"✏️"},
+  {name:"eraser", emoji:"🧽"},
+  {name:"ruler", emoji:"📏"},
+  {name:"book", emoji:"📘"},
+  {name:"pencil box", emoji:"🖍️"},
+  {name:"marker", emoji:"🖍️"}
+];
+
+// COLORS
+const colors = [
+  {name:"blue", code:"#1687e8"},
+  {name:"green", code:"#209b50"},
+  {name:"red", code:"#ed3545"},
+  {name:"black", code:"#252525"},
+  {name:"white", code:"#f8f8f8"},
+  {name:"yellow", code:"#f4d52e"},
+  {name:"orange", code:"#f58b27"},
+  {name:"pink", code:"#f58bbd"}
+];
+
+let redScore = 0;
+let blueScore = 0;
+let round = 0;
+let currentAnswer = null;
+let choices = [];
+let gameActive = false;
+let roundLocked = false;
+let gameFinished = false;
+
+const totalRounds = 10;
+
+// Random selection
+function randomItem(array) {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+// Make all possible combinations
+const allItems = [];
+
+stationery.forEach(item => {
+  colors.forEach(color => {
+    allItems.push({
+      item: item,
+      color: color
+    });
+  });
+});
+
+// Speak English words
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("feedback").textContent =
+      "Audio is not supported by this browser.";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  speech.rate = 0.8;
+  speech.pitch = 1;
+
+  window.speechSynthesis.speak(speech);
+}
+
+// Listen to the question
+function repeatWord() {
+  if (!currentAnswer) return;
+
+  const phrase =
+    currentAnswer.color.name + " " +
+    currentAnswer.item.name;
+
+  speak(phrase);
+}
+
+// Start a new game
+function startGame() {
+  redScore = 0;
+  blueScore = 0;
+  round = 0;
+  gameActive = true;
+  gameFinished = false;
+  roundLocked = false;
+
+  document.getElementById("redScore").textContent = 0;
+  document.getElementById("blueScore").textContent = 0;
+  document.getElementById("final").textContent = "";
+
+  nextRound();
+}
+
+// Create a new question
+function nextRound() {
+  if (round >= totalRounds) {
+    finishGame();
+    return;
+  }
+
+  round++;
+  roundLocked = false;
+
+  document.getElementById("round").textContent = round;
+  document.getElementById("feedback").textContent =
+    "Listen carefully, teams! 👂";
+
+  // Choose the correct answer
+  currentAnswer = randomItem(allItems);
+
+  // Make six different ornaments
+  choices = [currentAnswer];
+
+  while (choices.length < 6) {
+    const choice = randomItem(allItems);
+
+    const alreadyExists = choices.some(c =>
+      c.item.name === choice.item.name &&
+      c.color.name === choice.color.name
+    );
+
+    if (!alreadyExists) {
+      choices.push(choice);
+    }
+  }
+
+  // Shuffle the choices
+  choices.sort(() => Math.random() - 0.5);
+
+  // Show ornaments on both team trees
+  createBoard("redBoard");
+  createBoard("blueBoard");
+
+  document.getElementById("instruction").textContent =
+    "🔊 Listen and find the ornament!";
+
+  // Give students a moment before speaking
+  setTimeout(() => {
+    repeatWord();
+  }, 400);
+}
+
+// Draw the ornaments
+function createBoard(boardID) {
+  const board = document.getElementById(boardID);
+  board.innerHTML = "";
+
+  choices.forEach(choice => {
+    const button = document.createElement("button");
+    button.className = "ornament";
+
+    button.style.backgroundColor = choice.color.code;
+
+    // Add a border to white ornaments
+    if (choice.color.name === "white") {
+      button.style.borderColor = "#333";
+    }
+
+    button.innerHTML = `
+      <span class="picture">${choice.item.emoji}</span>
+      <span class="shine">✦ ✦</span>
+    `;
+
+    button.setAttribute(
+      "aria-label",
+      choice.color.name + " " + choice.item.name
+    );
+
+    button.onclick = () => checkAnswer(choice, boardID);
+
+    board.appendChild(button);
+  });
+}
+
+// Check which team answers correctly
+function checkAnswer(choice, boardID) {
+  if (!gameActive || roundLocked || gameFinished) return;
+
+  const correct =
+    choice.item.name === currentAnswer.item.name &&
+    choice.color.name === currentAnswer.color.name;
+
+  const team = boardID === "redBoard" ? "red" : "blue";
+
+  if (correct) {
+    roundLocked = true;
+
+    if (team === "red") {
+      redScore++;
+      document.getElementById("redScore").textContent = redScore;
+    } else {
+      blueScore++;
+      document.getElementById("blueScore").textContent = blueScore;
+    }
+
+    document.getElementById("feedback").textContent =
+      "🎉 " + (team === "red" ? "TEAM RED" : "TEAM BLUE") +
+      " SCORES A POINT! Excellent!";
+
+    speak("Excellent! Great job!");
+
+    setTimeout(() => {
+      nextRound();
+    }, 2200);
+
+  } else {
+    document.getElementById("feedback").textContent =
+      "❌ " + (team === "red" ? "Team Red" : "Team Blue") +
+      ", try again!";
+
+    speak("Try again!");
+  }
+}
+
+// End the game
+function finishGame() {
+  gameActive = false;
+  gameFinished = true;
+  roundLocked = true;
+
+  document.getElementById("instruction").textContent =
+    "🎄 GAME OVER! 🎄";
+
+  let result = "";
+
+  if (redScore > blueScore) {
+    result = "🏆 TEAM RED WINS!";
+  } else if (blueScore > redScore) {
+    result = "🏆 TEAM BLUE WINS!";
+  } else {
+    result = "🤝 IT'S A TIE!";
+  }
+
+  document.getElementById("feedback").textContent =
+    "🎉 Congratulations to both teams!";
+
+  document.getElementById("final").innerHTML =
+    result + "<br><br>" +
+    "🔴 Team Red: " + redScore + " points<br>" +
+    "🔵 Team Blue: " + blueScore + " points<br><br>" +
+    "🎅 Merry Christmas! 🎄";
+
+  speak(result);
+}
+
+</script>
+
+</body>
+</html>
